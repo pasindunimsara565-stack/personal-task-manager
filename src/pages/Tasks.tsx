@@ -3,78 +3,32 @@ import { useState, useEffect } from 'react';
 import '../Tasks.css';
 
 import type { Task } from '../types/Task';
-import { fetchTasks } from '../services/taskService';
+import { useTaskStore } from '../store/taskStore';
 
 function Tasks() {
+
+  // Get data and functions from Zustand Store
+  const tasks = useTaskStore((state) => state.tasks);
+  const loading = useTaskStore((state) => state.loading);
+  const error = useTaskStore((state) => state.error);
+
+  const loadTasks = useTaskStore((state) => state.loadTasks);
+  const addTaskToStore = useTaskStore((state) => state.addTask);
+  const deleteTaskFromStore = useTaskStore((state) => state.deleteTask);
+  const completeTaskInStore = useTaskStore((state) => state.completeTask);
+  const updateTaskInStore = useTaskStore((state) => state.updateTask);
 
   const [task, setTask] = useState('');
   const [priority, setPriority] = useState('Medium');
 
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [editName, setEditName] = useState('');
   const [editPriority, setEditPriority] = useState('Medium');
 
-  // Loading and error states
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  // Tasks state
-  const [tasks, setTasks] = useState<Task[]>([]);
-
-  // Load tasks from JSON using Fetch API
+  // Load tasks when the page opens
   useEffect(() => {
-
-    async function loadTasks() {
-
-      try {
-
-        const data = await fetchTasks();
-
-        // Check whether saved tasks exist
-        const savedTasks = localStorage.getItem('tasks');
-
-        if (savedTasks) {
-
-          const oldTasks: Task[] = JSON.parse(savedTasks);
-
-          // Add IDs and default priority to old tasks
-          const updatedTasks = oldTasks.map((item, index) => ({
-            ...item,
-            id: item.id || index + 1,
-            priority: item.priority || 'Medium'
-          }));
-
-          setTasks(updatedTasks);
-
-        } else {
-
-          // Use JSON data if there are no saved tasks
-          setTasks(data);
-        }
-
-      } catch (err) {
-
-        setError('Unable to load tasks. Please try again.');
-
-      } finally {
-
-        setLoading(false);
-
-      }
-    }
-
     loadTasks();
-
-  }, []);
-
-  // Save tasks to localStorage
-  useEffect(() => {
-
-    if (!loading && !error) {
-      localStorage.setItem('tasks', JSON.stringify(tasks));
-    }
-
-  }, [tasks, loading, error]);
+  }, [loadTasks]);
 
   // Add a new task
   function addTask() {
@@ -85,80 +39,54 @@ function Tasks() {
 
     const newTask: Task = {
       id: Date.now(),
-      name: task,
+      name: task.trim(),
       completed: false,
       priority: priority
     };
 
-    setTasks([...tasks, newTask]);
+    addTaskToStore(newTask);
 
     setTask('');
     setPriority('Medium');
   }
 
   // Delete a task
-  function deleteTask(index: number) {
-
-    const updatedTasks = tasks.filter(
-      (_, i) => i !== index
-    );
-
-    setTasks(updatedTasks);
+  function deleteTask(id: number) {
+    deleteTaskFromStore(id);
   }
 
   // Complete a task
-  function completeTask(index: number) {
-
-    const updatedTasks = tasks.map((item, i) => {
-
-      if (i === index) {
-        return {
-          ...item,
-          completed: !item.completed
-        };
-      }
-
-      return item;
-    });
-
-    setTasks(updatedTasks);
+  function completeTask(id: number) {
+    completeTaskInStore(id);
   }
 
   // Start editing a task
-  function startEdit(index: number) {
+  function startEdit(item: Task) {
 
-    setEditingIndex(index);
-    setEditName(tasks[index].name);
-    setEditPriority(tasks[index].priority);
+    setEditingId(item.id);
+    setEditName(item.name);
+    setEditPriority(item.priority);
   }
 
   // Save edited task
-  function saveEdit(index: number) {
+  function saveEdit(id: number) {
 
     if (editName.trim() === '') {
       return;
     }
 
-    const updatedTasks = tasks.map((item, i) => {
+    updateTaskInStore(
+      id,
+      editName.trim(),
+      editPriority
+    );
 
-      if (i === index) {
-        return {
-          ...item,
-          name: editName,
-          priority: editPriority
-        };
-      }
-
-      return item;
-    });
-
-    setTasks(updatedTasks);
-    setEditingIndex(null);
+    setEditingId(null);
   }
 
   // Cancel editing
   function cancelEdit() {
-    setEditingIndex(null);
+    setEditingId(null);
   }
 
   return (
@@ -215,11 +143,11 @@ function Tasks() {
             /* Task List */
             <div className="task-list">
 
-              {tasks.map((item, index) => (
+              {tasks.map((item) => (
 
                 <div className="task-item" key={item.id}>
 
-                  {editingIndex === index ? (
+                  {editingId === item.id ? (
 
                     // Edit Mode
                     <div>
@@ -239,7 +167,7 @@ function Tasks() {
                         <option value="Low">Low Priority</option>
                       </select>
 
-                      <button onClick={() => saveEdit(index)}>
+                      <button onClick={() => saveEdit(item.id)}>
                         Save
                       </button>
 
@@ -258,7 +186,7 @@ function Tasks() {
                         <input
                           type="checkbox"
                           checked={item.completed}
-                          onChange={() => completeTask(index)}
+                          onChange={() => completeTask(item.id)}
                         />
 
                         <span
@@ -276,11 +204,11 @@ function Tasks() {
                       </div>
 
                       <div>
-                        <button onClick={() => startEdit(index)}>
+                        <button onClick={() => startEdit(item)}>
                           Edit
                         </button>
 
-                        <button onClick={() => deleteTask(index)}>
+                        <button onClick={() => deleteTask(item.id)}>
                           Delete
                         </button>
                       </div>
