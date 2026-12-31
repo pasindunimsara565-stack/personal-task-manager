@@ -1,0 +1,63 @@
+
+[
+  {
+    "id": 1,
+    "name": "Complete OOP Coursework",
+    "completed": false,
+    "priority": "High"
+  },
+  {
+    "id": 2,
+    "name": "Practice Music",
+    "completed": false,
+    "priority": "Medium"
+  },
+  {
+    "id": 3,
+    "name": "Study React",
+    "completed": true,
+    "priority": "High"
+  },
+  {
+    "id": 4,
+    "name": "Complete Database Assignment",
+    "completed": false,
+    "priority": "High"
+  },
+  {
+    "id": 5,
+    "name": "Read Java Notes",
+    "completed": false,
+    "priority": "Low"
+  },
+  {
+    "id": 6,
+    "name": "Practice TypeScript",
+    "completed": true,
+    "priority": "Medium"
+  },
+  {
+    "id": 7,
+    "name": "Prepare for Viva",
+    "completed": false,
+    "priority": "High"
+  },
+  {
+    "id": 8,
+    "name": "Review Lecture Slides",
+    "completed": false,
+    "priority": "Low"
+  },
+  {
+    "id": 9,
+    "name": "Update GitHub Repository",
+    "completed": true,
+    "priority": "Medium"
+  },
+  {
+    "id": 10,
+    "name": "Test Personal Task Manager",
+    "completed": false,
+    "priority": "High"
+  }
+]
